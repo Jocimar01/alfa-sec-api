@@ -169,12 +169,13 @@ No Swagger UI (`/docs`), basta clicar em **"Authorize"** e colar o token no camp
 
 ---
 
-## 👤 Autor
+## 👨‍💻 Autor
 
 **Jocimar Pedro**
-🎓 Formando — CET Técnico Especialista em Cibersegurança, IEFP Coimbra
-📘 UFCD UC01488 — Gerir a Segurança da Informação e Criptografia
-👨‍🏫 Formador: Nuno Simões Dias
+Formando do Curso Técnico/a Especialista em Cibersegurança (IEFP)
+Projeto desenvolvido no âmbito da UFCD UC01488.
+
+🔗 [github.com/Jocimar01](https://github.com/Jocimar01)
 
 ---
 
