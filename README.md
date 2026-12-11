@@ -1,121 +1,183 @@
-# ALFA-Sec-API
+# 🛡️ ALFA-Sec-API
 
-API REST da UC01488 — Gerir a segurança da informação e criptografia.
-Projeto pedagógico da ALFA Manufacturing, Lda. Modela ativos, riscos, controlos, evidências e o registo O01 do processo de pagamentos a fornecedores, de acordo com as fichas T1–T4.
+**API REST para Gestão de Segurança da Informação, Risco e Conformidade (GRC)**, desenvolvida em Python com FastAPI, autenticação JWT e um Dashboard interativo para acompanhamento de ativos, riscos, controlos e evidências.
 
-## Stack
+> 📚 Projeto desenvolvido no âmbito da UFCD **UC01488 — Gerir a Segurança da Informação e Criptografia**, do curso CET Técnico Especialista em Cibersegurança (IEFP).
 
-FastAPI + SQLAlchemy 2.x + Pydantic v2 + SQLite (dev) + JWT (OAuth2 password flow) + bcrypt.
+---
 
-## Arranque local
+## 📖 Descrição do Projeto
+
+O **ALFA-Sec-API** simula o backend de um sistema de GRC (Governança, Risco e Conformidade) para uma organização fictícia, cobrindo todo o ciclo de vida da segurança da informação:
+
+- 🗂️ **Gestão de Ativos** — identificação e classificação dos ativos de informação (A01–A05).
+- ⚠️ **Análise de Risco** — avaliação de probabilidade × impacto para os riscos identificados (R01–R02).
+- 📋 **Controlos e Políticas** — definição e aplicação de controlos de segurança (C01, C02, M01).
+- ✅ **Evidências** — registo e validação do ciclo de vida das evidências de conformidade (E01–E03), com transições de estado controladas (`PRODUZIDO` → `VALIDADO`).
+- 🔁 **Rastreabilidade** — cadeia completa Ativo → Risco → Controlo → Evidência, consultável via API e visualizada no Dashboard.
+- 🔒 **Autenticação JWT** — acesso protegido por token (`HTTPBearer`), com RBAC (controlo de acesso baseado em papéis).
+- 📊 **Dashboard interativo** — interface web (HTML + Tailwind + Alpine.js + Chart.js) que consome a API em tempo real: KPIs, gráfico de distribuição de risco, Kanban de controlos/evidências e acompanhamento de ocorrências (O01).
+
+O projeto inclui uma **suite de 18 testes automatizados**, cobrindo autenticação, scoring de risco, rate limiting, regras de negócio das evidências e rastreabilidade.
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+| Categoria | Tecnologia |
+|---|---|
+| **Linguagem** | 🐍 Python 3.11+ |
+| **Framework API** | ⚡ FastAPI |
+| **Validação de dados** | 📐 Pydantic v2 |
+| **ORM** | 🗃️ SQLAlchemy 2.x |
+| **Migrações de BD** | 🔀 Alembic |
+| **Base de dados** | 💾 SQLite |
+| **Autenticação** | 🔑 JWT (JSON Web Token) via `HTTPBearer` |
+| **Rate Limiting** | 🚦 SlowAPI |
+| **Testes** | 🧪 Pytest (18 testes automatizados) |
+| **Documentação interativa** | 📘 Swagger UI / OpenAPI |
+| **Containerização** | 🐳 Docker & Docker Compose |
+| **Frontend (Dashboard)** | 🎨 HTML5 · Tailwind CSS · Alpine.js · Chart.js |
+
+---
+
+## 🚀 Como Executar Localmente
+
+### ✅ Pré-requisitos
+
+- Python 3.11 ou superior
+- `pip` (gestor de pacotes Python)
+- Git
+
+### 1️⃣ Clonar o repositório
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/Jocimar01/alfa-sec-api.git
+cd alfa-sec-api
+```
+
+### 2️⃣ Criar e ativar o ambiente virtual
+
+```bash
+python -m venv .venv
+
+# Windows
+.venv\Scripts\activate
+
+# Linux / macOS
+source .venv/bin/activate
+```
+
+### 3️⃣ Instalar as dependências
+
+```bash
 pip install -r requirements.txt
+```
+
+### 4️⃣ Configurar as variáveis de ambiente
+
+Copia o ficheiro de exemplo e ajusta os valores conforme necessário:
+
+```bash
 cp .env.example .env
-uvicorn app.main:app --reload
 ```
 
-Antes do primeiro arranque, aplica as migrações (ver secção Migrações abaixo):
+### 5️⃣ Aplicar as migrações da base de dados (Alembic)
 
 ```bash
 alembic upgrade head
 ```
 
-Depois:
+### 6️⃣ Iniciar o servidor da API
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8010
 ```
 
-Abrir `http://127.0.0.1:8000/docs` (Swagger) ou `/redoc`.
-No arranque, a aplicação garante o esquema (rede de segurança via `create_all`, que não substitui o Alembic — ver Migrações) e corre o seed idempotente com a base fechada do projeto.
+A API fica disponível em:
+- 🌐 API: `http://127.0.0.1:8010`
+- 📘 Documentação Swagger: `http://127.0.0.1:8010/docs`
 
-## Docker
+### 7️⃣ Executar o Dashboard (frontend)
+
+Num terminal separado, dentro da pasta do dashboard:
 
 ```bash
-docker compose up --build
+python -m http.server 8080
 ```
 
-## Utilizadores de teste (apenas em dev — nunca em produção)
+Depois abre no browser:
+➡️ `http://localhost:8080/index.html`
 
-| Utilizador   | Password     | Role               |
-|--------------|--------------|--------------------|
-| contab       | contab123    | CONTABILIDADE      |
-| financeiro   | fin123       | DIRECAO_FINANCEIRA |
-| ti           | ti123        | TI                 |
-| auditor      | auditor123   | AUDITOR (formador) |
+> ⚙️ **Nota:** confirma que a constante `apiBase` no `index.html` aponta para o mesmo endereço/porta onde a API está a correr (ex.: `http://127.0.0.1:8010`).
 
-## Fluxo mínimo
+### 8️⃣ Correr os testes automatizados
 
 ```bash
-# login
-curl -X POST http://127.0.0.1:8000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"auditor","password":"auditor123"}'
-
-# rastreabilidade A->R->C->E
-curl -H "Authorization: Bearer <TOKEN>" http://127.0.0.1:8000/reports/traceability
-
-# tentar fechar O01 (dá 409: E01/E02/E03 ainda não estão VALIDADO)
-curl -X POST -H "Authorization: Bearer <TOKEN>" http://127.0.0.1:8000/tracking/O01/close
+pytest -v
 ```
 
-## Testes
+✅ Resultado esperado: **18 testes** a passar, cobrindo autenticação, scoring de risco, rate limiting, regras de evidências e rastreabilidade.
 
-```bash
-pip install -r requirements.txt
-pytest -q
+---
+
+## 📂 Estrutura do Projeto
+
+```
+alfa-sec-api/
+├── app/
+│   ├── main.py              # Ponto de entrada da aplicação FastAPI
+│   ├── deps.py               # Dependências: autenticação JWT (HTTPBearer) e RBAC
+│   ├── models/                # Modelos SQLAlchemy (Ativos, Riscos, Controlos, Evidências...)
+│   ├── schemas/                # Esquemas Pydantic (validação de entrada/saída)
+│   ├── services/
+│   │   └── scoring.py          # Lógica de cálculo de risco (probabilidade × impacto)
+│   ├── routers/                # Endpoints da API (assets, risks, controls, evidences, auth...)
+│   ├── security.py             # Geração e validação de tokens JWT
+│   └── seed.py                  # Dados iniciais (seed) para ambiente de testes/demo
+├── Alembic/
+│   ├── versions/                # Scripts de migração da base de dados
+│   └── env.py
+├── tests/
+│   ├── conftest.py              # Fixtures partilhadas pelos testes
+│   ├── test_scoring.py           # Testes da lógica de risco
+│   ├── test_evidences.py         # Testes das regras de transição de evidências
+│   ├── test_rate_limit.py        # Testes do rate limiting
+│   ├── test_tracking.py          # Testes da rastreabilidade A→R→C→E
+│   └── test_misc.py
+├── dashboard/
+│   └── index.html                # Dashboard interativo (Tailwind + Alpine.js + Chart.js)
+├── docker-compose.yml
+├── Dockerfile
+├── alembic.ini
+├── requirements.txt
+├── .env.example
+└── README.md
 ```
 
-18 testes, todos a passar (ver `tests/`). Cobrem: cálculo de score/nível, prioridade ALTO antes de MEDIO, `requires_second_approval` sem `approves_role` (422), transições de evidência inválidas (409), `E02` sem `executed_at`/`file_ref` (422), apenas AUDITOR valida evidências (403 para outros) e lê o audit log (403 para outros), encerramento de O01 bloqueado (409 com lista) e permitido após validação, controlo REGRA sem evidência não pode ficar ATIVO (422), rejeição de campos proibidos e de conteúdo "-----BEGIN", AuditLog criado em escrita, rastreabilidade A01→R01→C01→E01, RBAC (CONTABILIDADE não cria Asset), seed idempotente, e rate limiting do login (6ª tentativa num minuto → 429).
+---
 
-> Nota: o `client` de teste chama `limiter.reset()` antes de cada teste (ver `tests/conftest.py`), porque o rate limiter do login usa armazenamento em memória partilhado por todo o processo — sem o reset, os logins das fixtures `auditor`/`ti`/`contab`/`financeiro` de testes anteriores acumulavam-se e bloqueavam testes seguintes com 429.
+## 🔑 Autenticação
 
-## Migrações
+A API utiliza **JWT (JSON Web Token)** para proteger os endpoints:
 
-Alembic está configurado (`alembic/`, `alembic.ini`) e `alembic/env.py` lê o `DATABASE_URL` real da aplicação (via `app.config.settings`), por isso dev, testes e produção usam sempre a mesma fonte de verdade para o esquema — nunca o valor estático de `alembic.ini`.
+1. Autentica-te via `POST /auth/login` com as tuas credenciais.
+2. Recebes um `access_token` (JWT).
+3. Usa esse token no cabeçalho `Authorization: Bearer <token>` para aceder aos endpoints protegidos.
 
-```bash
-# aplicar todas as migrações pendentes (primeira vez ou após git pull)
-alembic upgrade head
+No Swagger UI (`/docs`), basta clicar em **"Authorize"** e colar o token no campo disponível.
 
-# depois de alterar app/models.py, gerar a próxima migração automaticamente
-alembic revision --autogenerate -m "descrição da alteração"
-alembic upgrade head
-```
+---
 
-A migração inicial (`alembic/versions/edd3a8005b5f_initial_schema.py`) cria as sete tabelas do domínio (`assets`, `risks`, `controls`, `evidences`, `tracking`, `users`, `audit_log`). O `Dockerfile` corre `alembic upgrade head` automaticamente antes de arrancar o `uvicorn`.
+## 👤 Autor
 
-`app/database.py:init_db()` mantém `Base.metadata.create_all()` só como rede de segurança (ex.: para os testes criarem rapidamente uma base de dados temporária sem passar pelo Alembic) — nunca altera uma tabela que o Alembic já criou, por isso os dois mecanismos não entram em conflito.
+**Jocimar Pedro**
+🎓 Formando — CET Técnico Especialista em Cibersegurança, IEFP Coimbra
+📘 UFCD UC01488 — Gerir a Segurança da Informação e Criptografia
+👨‍🏫 Formador: Nuno Simões Dias
 
-## Regras de negócio implementadas
+---
 
-- `score = probability × impact`; nível BAIXO (1–2) / MEDIO (3–4) / ALTO (6–9).
-- Prioridade: ALTO antes de MEDIO; dentro do mesmo nível, a ordem vem do campo `priority` (R01 antes de R02, conforme a base fechada); alterar a prioridade manualmente exige `justification` (senão 422).
-- `requires_second_approval=true` sem `approves_role` → 422.
-- Transições de evidência validadas por `validate_evidence_transition`, que devolve o código HTTP certo: **409** para uma transição de estado na ordem errada (ex.: saltar PRODUZIDO e ir direto a VALIDADO), **422** para dados em falta numa transição que é, em si, permitida (ex.: PRODUZIDO sem `executed_at`/`file_ref`).
-- Só AUDITOR valida Evidence (`VALIDADO`) e só AUDITOR fecha O01 e lê `/audit-log`.
-- O01 só fecha (`ENCERRADO`) quando todas as evidências referenciadas estão `VALIDADO`; caso contrário 409 com a lista do que falta.
-- Controlo do tipo REGRA não pode ser criado já `ATIVO` sem ter pelo menos uma Evidence associada (422).
-- Campos proibidos (`password`, `secret`, `token`, `api_key`, `private_key`, `chave`, `senha`) e conteúdo com `-----BEGIN` são rejeitados em qualquer payload de escrita (422).
-- Cada escrita relevante gera um `AuditLog` (actor, timestamp, entidade, id, diff sem segredos).
-- O seed reflete o estado real do processo: **E02 (evidência da medida técnica M01) começa `NAO_EXECUTADO`**, com a limitação "Não executado — depende da demonstração de 17/11" — a API nunca inventa que o ensaio de cifra foi feito.
-- `POST /auth/login` está limitado a **5 tentativas por minuto por IP** (`slowapi`, ver `app/limiter.py`) — protege contra brute-force; excedido devolve 429.
-- CORS restrito aos métodos e cabeçalhos que a API realmente usa (`GET, POST, PATCH, DELETE`; `Authorization, Content-Type`) — nunca `allow_methods=["*"]`/`allow_headers=["*"]` — e às origens definidas em `CORS_ORIGINS`.
-- Datas (`created_at`, `updated_at`, `executed_at`, `closed_at`, `timestamp`, `exp` do JWT) são timezone-aware (`datetime.now(timezone.utc)`, colunas `DateTime(timezone=True)`) — sem o `datetime.utcnow()` já depreciado no Python.
+## 📄 Licença
 
-## O que a API NÃO faz
-
-- Não substitui as fichas T1–T4 nem o Trabalho 5 — é um suporte de rastreabilidade para a consolidação, não a análise em si.
-- Não valida criptografia real (M01/E02 continuam por executar; a API só regista o estado).
-- Não gere nem guarda segredos — usa `file_ref` (uma referência/caminho, nunca o conteúdo).
-- Não inventa resultados: uma evidência só passa a `PRODUZIDO` com `executed_at` e `file_ref` reais fornecidos por quem a regista.
-
-## Limitações conhecidas e próximos passos
-
-- **SQLite em dev**; produção deveria usar PostgreSQL. O Alembic já está configurado e funciona com qualquer `DATABASE_URL` (basta apontar `app/config.py`/`.env` para Postgres e correr `alembic upgrade head`), mas as migrações aqui geradas (`alembic/versions/`) foram autogeradas e testadas só contra SQLite — revê o SQL gerado antes de aplicar contra Postgres pela primeira vez.
-- O rate limit do login (5/min) usa armazenamento em memória do processo (`slowapi` sem backend configurado) — com mais de um worker/réplica, cada processo tem o seu próprio contador; para produção com múltiplas réplicas, configurar o `Limiter` com um `storage_uri` partilhado (ex. Redis).
-- CORS está restrito a `GET/POST/PATCH/DELETE` e aos cabeçalhos `Authorization`/`Content-Type`, mas continua a aceitar qualquer origem listada em `CORS_ORIGINS` sem outra validação (ex. por tenant) — suficiente para esta entrega, a rever se a API vier a servir mais do que um cliente de confiança.
-- Sem storage real de anexos — `file_ref` é só uma string; um sistema real precisaria de um backend de armazenamento (ex. S3/MinIO) com URLs assinadas.
-- `AuditLog` cobre as rotas de escrita principais (create/update/delete/transition/prioritize/close), mas não é interceptado de forma genérica em todos os endpoints — alargar isso exigiria um middleware dedicado.
+Projeto desenvolvido para fins académicos no âmbito da formação profissional IEFP.
